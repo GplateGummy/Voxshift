@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tells Linux app stores what Voxshift is. packaging/linux.sh puts it into the AppImage. -->
+<component type="desktop-application">
+  <id>io.github.gplategummy.voxshift</id>
+  <name>Voxshift</name>
+  <summary>Voice changer and soundboard</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.gplategummy">
+    <name>GplateGummy</name>
+  </developer>
+  <description>
+    <p>Change your voice live, play sounds for others, let your PC speak your text and make simple beats. You can program all voices and sounds in Luau.</p>
+  </description>
+  <launchable type="desktop-id">io.github.gplategummy.voxshift.desktop</launchable>
+  <url type="homepage">https://github.com/GplateGummy/Voxshift</url>
+  <content_rating type="oars-1.1"/>
+</component>

@@ -69,7 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: rustup update stable --no-self-update && rustup default stable
-      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config appstream
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release --locked
       - name: Make the AppImage
@@ -87,7 +87,8 @@ jobs:
   macos:
     name: macOS
     needs: test
-    runs-on: macos-latest
+    # GitHub often has no free ARM Macs. Intel ones are free, and build the app for both chips too.
+    runs-on: macos-15-intel
     env:
       VOXSHIFT_VERSION: ${{ needs.test.outputs.version }}
       MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -128,4 +129,9 @@ jobs:
           # The app shows these lines when it asks about the update.
           git log --no-merges --pretty='- %s' ${last:+"$last"..HEAD} | head -30 > notes.md
           ls -l files
-          gh release create "v$VERSION" files/* --target "$GITHUB_SHA" --title "Voxshift $VERSION" --notes-file notes.md --latest
+          # "Re-run failed jobs" finds its release already there, and only adds the missing files.
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" files/* --clobber
+          else
+            gh release create "v$VERSION" files/* --target "$GITHUB_SHA" --title "Voxshift $VERSION" --notes-file notes.md --latest
+          fi

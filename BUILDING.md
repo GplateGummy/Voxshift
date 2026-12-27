@@ -21,6 +21,7 @@ If a test fails, nothing is released. Pull requests are tested and built, but no
 | `packaging/windows.nsi` | The Windows installer |
 | `packaging/macos.sh` | The Mac app and its disk image |
 | `packaging/linux.sh` | The AppImage |
+| `packaging/voxshift.metainfo.xml` | Tells Linux app stores what Voxshift is |
 | `src/update.rs` | Looks for updates and installs them |
 
 # Build it on your own PC
