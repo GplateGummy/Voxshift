@@ -1,0 +1,82 @@
+[package]
+name = "voxshift"
+version = "0.6.0"
+edition = "2021"
+description = "Voice changer and soundboard scripted in Luau"
+license = "MIT"
+default-run = "voxshift-app"
+
+[lib]
+name = "voxshift"
+path = "src/lib.rs"
+
+[[bin]]
+name = "voxshift"
+path = "src/bin/voxshift.rs"
+
+[[bin]]
+name = "voxshift-app"
+path = "src/bin/voxshift_app.rs"
+
+[dependencies]
+shine-rs = "0.1.6"
+fastrand = "2"
+# Luau: the official Luau parser, compiler and VM, bundled and built from source.
+mlua = { version = "0.10", features = ["luau", "vendored", "send"] }
+# Reads and edits Luau source files without losing comments or formatting.
+full_moon = { version = "1.2", default-features = false, features = ["luau"] }
+eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts", "x11"] }
+egui = "0.31"
+cpal = "0.15"
+symphonia = { version = "0.5", default-features = false, features = ["mp3", "wav", "ogg", "vorbis", "flac", "pcm", "adpcm", "aac", "isomp4"] }
+realfft = "3"
+rtrb = "0.3"
+rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "async-std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+crossbeam-channel = "0.5"
+parking_lot = "0.12"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
+# Piper: runs the .onnx voice files. Pure Rust, no DLLs.
+rten = { version = "0.28", features = ["random"] }
+rten-tensor = "0.28"
+# Text to speech sounds for Piper, for about 120 languages. Pure Rust.
+espeak-ng = { version = "0.4", default-features = false, features = ["bundled-data"] }
+unicode-normalization = "0.1"
+# Downloads for the catalog and Piper voices.
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip", "json"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+md-5 = "0.10"
+ring = "0.17"
+flate2 = "1"
+# Pictures and names inside audio files.
+lofty = "0.22"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+windows = { version = "0.58", features = [
+  "Media_SpeechSynthesis", "Storage_Streams", "Foundation", "Foundation_Collections",
+  "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_Foundation",
+  "Win32_System_Com", "Win32_System_Threading", "Win32_Media",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+pollster = "0.4"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+x11-dl = "2"
+libc = "0.2"
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+
+# Audio code is far too slow without optimisation, so keep it on in debug builds.
+[profile.dev]
+opt-level = 2
+debug = false

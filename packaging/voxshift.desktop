@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Voxshift
+Comment=Voice changer and soundboard
+Exec=voxshift-app %f
+Icon=voxshift
+Categories=AudioVideo;Audio;
+StartupWMClass=Voxshift

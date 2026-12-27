@@ -1,0 +1,27 @@
+pub mod art;
+pub mod beats;
+pub mod catalog;
+pub mod config;
+pub mod dsp;
+pub mod engine;
+pub mod hotkeys;
+#[cfg(not(windows))]
+mod keys_os;
+pub mod icons_table;
+pub mod import;
+pub mod media;
+pub mod net;
+pub mod piper_store;
+pub mod sapi;
+pub mod sapi_store;
+pub mod script;
+pub mod shell_path;
+pub mod single;
+pub mod sound_opts;
+pub mod starter;
+pub mod tts;
+pub mod ui;
+pub mod mp3;
+pub mod speech_fx;
+pub mod uninstall;
+pub mod update;

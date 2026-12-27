@@ -1,0 +1,10 @@
+# Only for building the Windows app on Linux:
+# cargo build --release --target x86_64-pc-windows-gnu --config cross-from-linux.toml
+[target.x86_64-pc-windows-gnu]
+linker = "x86_64-w64-mingw32-g++-posix"
+ar = "x86_64-w64-mingw32-ar"
+rustflags = ["-C", "target-feature=+crt-static", "-L", "native=/opt/mingw-static", "-C", "link-args=-static -static-libgcc -static-libstdc++"]
+
+[env]
+CXX_x86_64_pc_windows_gnu = "x86_64-w64-mingw32-g++-posix"
+CC_x86_64_pc_windows_gnu = "x86_64-w64-mingw32-gcc-posix"
