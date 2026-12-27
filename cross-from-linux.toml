@@ -1,5 +1,6 @@
 # Only for building the Windows app on Linux:
 # cargo build --release --target x86_64-pc-windows-gnu --config cross-from-linux.toml
+# Use Rust 1.100.1. From 1.101 on, this needs binutils 2.44 or newer, or the app crashes when it starts.
 [target.x86_64-pc-windows-gnu]
 linker = "x86_64-w64-mingw32-g++-posix"
 ar = "x86_64-w64-mingw32-ar"

@@ -8,7 +8,10 @@ Every push to `main` starts `.github/workflows/build.yml`. You can watch it in t
 
 1. It runs all tests.
 2. It builds the Windows installer, the Mac app and the Linux AppImage.
-3. It puts them on the Releases page as a new version.
+3. It installs Voxshift on a real Windows and starts it. If it crashes, nothing is released.
+4. It puts the files on the Releases page as a new version.
+
+It always uses the same Rust version. The number is at the top of `build.yml`, and the reason is next to it.
 
 Voxshift sees the new release and asks its users if they want it. The question shows your commit messages, so write them for people who use the app.
 

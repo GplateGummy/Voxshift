@@ -13,6 +13,9 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  # Always the same Rust, so a new one can't break Voxshift by surprise. From 1.101 on, Windows
+  # programs need binutils 2.44 or newer. Ubuntu 24.04 is older, and they crash when they start.
+  RUST: "1.100.1"
 
 jobs:
   test:
@@ -25,7 +28,7 @@ jobs:
       # 0.6.0 in Cargo.toml and build number 12 make version 0.6.12.
       - id: version
         run: echo "version=$(sed -n 's/^version = "\([0-9]*\.[0-9]*\)\..*/\1/p' Cargo.toml | head -1).${{ github.run_number }}" >> "$GITHUB_OUTPUT"
-      - run: rustup update stable --no-self-update && rustup default stable
+      - run: rustup toolchain install "$RUST" --profile minimal --no-self-update && rustup default "$RUST"
       - run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked
@@ -38,7 +41,7 @@ jobs:
       VOXSHIFT_VERSION: ${{ needs.test.outputs.version }}
     steps:
       - uses: actions/checkout@v7
-      - run: rustup update stable --no-self-update && rustup default stable && rustup target add x86_64-pc-windows-gnu
+      - run: rustup toolchain install "$RUST" --profile minimal --no-self-update && rustup default "$RUST" && rustup target add x86_64-pc-windows-gnu
       - run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix nsis
       # Puts the C++ parts into the exe, so it needs no extra DLL files.
       - name: Collect the static libraries
@@ -59,6 +62,32 @@ jobs:
           path: out/*
           if-no-files-found: error
 
+  # Installs Voxshift on a real Windows and starts it. Nothing is released if that crashes.
+  windows-start:
+    name: Start it on Windows
+    needs: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: .
+      - name: Install and start
+        shell: pwsh
+        run: |
+          Start-Process .\Voxshift-Setup.exe -ArgumentList "/S" -Wait
+          $dir = "$env:LOCALAPPDATA\Programs\Voxshift"
+          & "$dir\voxshift.exe" init "$env:RUNNER_TEMP\project"
+          if ($LASTEXITCODE -ne 0) { throw "voxshift.exe ended with $LASTEXITCODE" }
+          $app = Start-Process "$dir\voxshift-app.exe" -PassThru
+          $null = $app.Handle
+          Start-Sleep 20
+          if (-not $app.HasExited) { "The app is running."; Stop-Process -Id $app.Id; exit 0 }
+          # Crashes have a code below 0. A machine without a graphics card ends it with 1.
+          "The app ended with $($app.ExitCode)."
+          if ($app.ExitCode -lt 0) { throw "The app crashed." }
+          exit 0
+
   linux:
     name: Linux
     needs: test
@@ -68,7 +97,7 @@ jobs:
       VOXSHIFT_VERSION: ${{ needs.test.outputs.version }}
     steps:
       - uses: actions/checkout@v7
-      - run: rustup update stable --no-self-update && rustup default stable
+      - run: rustup toolchain install "$RUST" --profile minimal --no-self-update && rustup default "$RUST"
       - run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config appstream
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release --locked
@@ -94,7 +123,7 @@ jobs:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
       - uses: actions/checkout@v7
-      - run: rustup update stable --no-self-update && rustup default stable && rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: rustup toolchain install "$RUST" --profile minimal --no-self-update && rustup default "$RUST" && rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release --locked --target aarch64-apple-darwin --target x86_64-apple-darwin
       - run: sh packaging/macos.sh "$VOXSHIFT_VERSION" target/aarch64-apple-darwin/release target/x86_64-apple-darwin/release out
@@ -106,9 +135,9 @@ jobs:
 
   release:
     name: Release
-    needs: [test, windows, linux, macos]
+    needs: [test, windows, windows-start, linux, macos]
     # A problem with only the Mac or Linux build doesn't hold back the others.
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.windows.result == 'success' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.windows-start.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
